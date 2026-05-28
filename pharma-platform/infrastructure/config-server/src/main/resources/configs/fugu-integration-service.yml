@@ -1,0 +1,78 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: fugu-integration-service
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/fugu_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC
+    username: ${DB_USER:root}
+    password: ${DB_PASS:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 15
+      minimum-idle: 3
+      connection-timeout: 3000
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BROKERS:localhost:9092}
+    consumer:
+      group-id: fugu-service-group
+      enable-auto-commit: false
+      max-poll-records: 200
+      isolation-level: read_committed
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      acks: all
+      properties:
+        linger.ms: 5
+        batch.size: 32768
+        compression.type: lz4
+        enable.idempotence: true
+
+grpc:
+  server:
+    port: 9090
+  client:
+    fugu:
+      address: static://localhost:9091 # Dummy external fugu system for test
+      negotiation-type: plaintext
+
+jwt:
+  secret: ${JWT_SECRET:supersecretkeythatisverylongandsecurebecauseitisneededforjjwt123!}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+  retry:
+    configs:
+      default:
+        maxAttempts: 3
+        waitDuration: 500ms
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 3s

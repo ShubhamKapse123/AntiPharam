@@ -1,0 +1,37 @@
+syntax = "proto3";
+
+package pharma.fugu;
+
+option java_multiple_files = true;
+option java_package = "com.pharma.fugu.grpc";
+option java_outer_classname = "FuguProto";
+
+service FuguService {
+    rpc SyncDrug(DrugSyncRequest) returns (DrugSyncResponse);
+    rpc UpdateInventory(InventoryUpdateEvent) returns (FuguAckResponse);
+}
+
+message DrugSyncRequest {
+    string drug_code = 1;
+    string name = 2;
+    string category = 3;
+    string manufacturer_id = 4;
+}
+
+message DrugSyncResponse {
+    string sync_id = 1;
+    string status = 2;
+    string message = 3;
+}
+
+message InventoryUpdateEvent {
+    string drug_code = 1;
+    int32 reserved_quantity = 2;
+    int32 available_quantity = 3;
+}
+
+message FuguAckResponse {
+    string event_id = 1;
+    bool success = 2;
+    string message = 3;
+}

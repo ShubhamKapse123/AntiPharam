@@ -1,2 +1,0 @@
-# AntiPharam
-Pharma shop application

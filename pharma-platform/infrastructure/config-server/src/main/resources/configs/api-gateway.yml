@@ -1,0 +1,32 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      routes:
+        - id: drug-catalog-service
+          uri: lb://drug-catalog-service
+          predicates:
+            - Path=/api/v1/drugs/**, /api/v1/inventory/**
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/v1/orders/**
+
+jwt:
+  secret: ${JWT_SECRET:supersecretkeythatisverylongandsecurebecauseitisneededforjjwt123!}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,prometheus,info
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ${spring.application.name}
