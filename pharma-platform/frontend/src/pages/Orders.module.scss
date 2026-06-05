@@ -1,0 +1,200 @@
+.header {
+  margin-bottom: 2rem;
+
+  p {
+    color: var(--color-text-muted);
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.ordersList, .sagaMonitor {
+  display: flex;
+  flex-direction: column;
+  min-height: 500px;
+
+  h3 {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--color-border-light);
+  }
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.orderCard {
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background-color: var(--color-bg-base);
+
+  &:hover {
+    border-color: var(--color-primary-light);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  &.selected {
+    border-color: var(--color-primary);
+    background-color: var(--color-primary-light);
+    box-shadow: 0 0 0 1px var(--color-primary);
+  }
+}
+
+.orderHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.orderNo {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-main);
+  font-family: monospace;
+}
+
+.orderDetails {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+
+  .amount {
+    font-weight: 700;
+    color: var(--color-text-main);
+  }
+}
+
+.badge {
+  padding: 0.25rem 0.5rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  &-completed { background-color: var(--color-success-bg); color: var(--color-success-text); }
+  &-pending { background-color: var(--color-warning-bg); color: var(--color-warning-text); }
+  &-failed { background-color: var(--color-error-bg); color: var(--color-error-text); }
+  &-compensating { background-color: var(--color-warning-bg); color: var(--color-warning-text); }
+  &-compensated { background-color: var(--color-text-muted); color: white; }
+  &-started { background-color: var(--color-primary-light); color: var(--color-primary); }
+}
+
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: var(--color-text-muted);
+  text-align: center;
+  padding: 3rem;
+
+  .emptyIcon {
+    margin-bottom: 1rem;
+    opacity: 0.5;
+  }
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+
+.timelineItem {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.timelineConnector {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timelineDot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  flex-shrink: 0;
+
+  &.dot-completed { background-color: var(--color-success); }
+  &.dot-failed { background-color: var(--color-error); }
+  &.dot-pending, &.dot-started, &.dot-compensating { background-color: var(--color-warning); }
+  &.dot-compensated { background-color: var(--color-text-muted); }
+}
+
+.timelineLine {
+  width: 2px;
+  flex: 1;
+  background-color: var(--color-border-light);
+  margin: 0.25rem 0;
+  min-height: 2rem;
+}
+
+.timelineContent {
+  flex: 1;
+  padding-bottom: 1.5rem;
+}
+
+.stepHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+
+  h4 {
+    margin: 0;
+    font-size: 1rem;
+  }
+}
+
+.stepBadge {
+  font-size: 0.7rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.stepDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.errorMessage {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--color-error);
+  background-color: var(--color-error-bg);
+  padding: 0.5rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+}
+
+@media (max-width: 1024px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}

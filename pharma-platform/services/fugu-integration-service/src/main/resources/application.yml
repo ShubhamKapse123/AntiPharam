@@ -3,3 +3,37 @@ spring:
     name: fugu-integration-service
   config:
     import: "optional:configserver:http://localhost:8888"
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      fuguClient:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+        permitted-number-of-calls-in-half-open-state: 3
+        minimum-number-of-calls: 5
+        register-health-indicator: true
+  retry:
+    instances:
+      fuguClient:
+        max-attempts: 3
+        wait-duration: 1s
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        retry-exceptions:
+          - com.pharma.fugu.domain.exception.FuguConnectionException
+          - io.grpc.StatusRuntimeException
+  bulkhead:
+    instances:
+      fuguClient:
+        max-concurrent-calls: 5
+        max-wait-duration: 500ms
+  ratelimiter:
+    instances:
+      fuguClient:
+        limit-for-period: 10
+        limit-refresh-period: 1s
+        timeout-duration: 500ms
+

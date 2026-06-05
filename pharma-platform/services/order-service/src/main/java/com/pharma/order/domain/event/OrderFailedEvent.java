@@ -14,7 +14,6 @@ import java.time.LocalDateTime;
 public class OrderFailedEvent {
     private String eventId;
     private String orderId;
-    private String orderNo;
     private String reason;
     private LocalDateTime failedAt;
 }

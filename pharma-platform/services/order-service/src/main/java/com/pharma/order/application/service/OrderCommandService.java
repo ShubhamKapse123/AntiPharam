@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pharma.events.OrderCreatedEvent;
 import com.pharma.order.application.command.CreateOrderCommand;
 import com.pharma.order.application.port.in.OrderUseCase;
+import com.pharma.order.application.saga.OrderSagaOrchestrator;
 import com.pharma.order.domain.exception.DuplicateOrderException;
 import com.pharma.order.domain.model.Order;
 import com.pharma.order.domain.model.OrderItem;
@@ -28,6 +29,7 @@ public class OrderCommandService implements OrderUseCase {
     private final OrderRepository orderRepository;
     private final OutboxEventRepository outboxEventRepository;
     private final ObjectMapper objectMapper;
+    private final OrderSagaOrchestrator sagaOrchestrator;
 
     @Override
     @Transactional
@@ -75,7 +77,12 @@ public class OrderCommandService implements OrderUseCase {
             throw new RuntimeException("Failed to serialize OrderCreatedEvent", e);
         }
 
-        log.info("END createOrder id={} traceId={}", cmd.getOrderNo(), MDC.get("traceId"));
+        // Initialize and start the Saga
+        sagaOrchestrator.initializeSaga(savedOrder.getId());
+        sagaOrchestrator.startSaga(savedOrder.getId());
+
+        log.info("END createOrder id={} sagaStarted=true traceId={}", cmd.getOrderNo(), MDC.get("traceId"));
         return savedOrder;
     }
 }
+

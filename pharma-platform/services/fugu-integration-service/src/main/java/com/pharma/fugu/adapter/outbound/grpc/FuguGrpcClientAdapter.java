@@ -7,11 +7,21 @@ import com.pharma.fugu.domain.exception.FuguConnectionException;
 import com.pharma.fugu.domain.model.FuguEvent;
 import com.pharma.fugu.grpc.DrugSyncRequest;
 import com.pharma.fugu.grpc.FuguServiceGrpc;
+import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import lombok.extern.slf4j.Slf4j;
 import net.devh.boot.grpc.client.inject.GrpcClient;
 import org.springframework.stereotype.Component;
 
+/**
+ * gRPC client adapter with full Resilience4j pattern stack:
+ * - @Retry: exponential backoff with max 3 attempts
+ * - @CircuitBreaker: opens after 50% failure rate in 10-call window
+ * - @Bulkhead: limits concurrent gRPC calls to prevent thread exhaustion
+ *
+ * Execution order: Retry → CircuitBreaker → Bulkhead (outermost to innermost)
+ */
 @Slf4j
 @Component
 public class FuguGrpcClientAdapter implements FuguClientPort {
@@ -26,7 +36,9 @@ public class FuguGrpcClientAdapter implements FuguClientPort {
     }
 
     @Override
+    @Retry(name = "fuguClient", fallbackMethod = "retryFallback")
     @CircuitBreaker(name = "fuguClient", fallbackMethod = "fallbackPushEvent")
+    @Bulkhead(name = "fuguClient")
     public void pushEventToFugu(FuguEvent event) {
         log.info("Pushing event {} to Fugu via gRPC", event.getEventId());
 
@@ -49,8 +61,16 @@ public class FuguGrpcClientAdapter implements FuguClientPort {
         }
     }
 
+    public void retryFallback(FuguEvent event, Throwable t) {
+        log.warn("Retry exhausted for pushEventToFugu eventId: {} — delegating to circuit breaker. Error: {}",
+                event.getEventId(), t.getMessage());
+        throw new FuguConnectionException("All retry attempts failed for Fugu call", t);
+    }
+
     public void fallbackPushEvent(FuguEvent event, Throwable t) {
-        log.warn("Fallback triggered for pushEventToFugu eventId: {} due to: {}", event.getEventId(), t.getMessage());
+        log.warn("Circuit breaker fallback triggered for pushEventToFugu eventId: {} due to: {}",
+                event.getEventId(), t.getMessage());
         throw new FuguConnectionException("Fugu system unavailable, circuit breaker open or call failed", t);
     }
 }
+
